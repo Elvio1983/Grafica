@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Computación Gráfica | Notas y Estadísticas</title>
+    <!-- Estilos modernos: CSS Grid, Flex, variables, diseño limpio -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            padding: 24px 20px;
+        }
+
+        /* Contenedor principal */
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3c72, #2b4c7c);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .header p {
+            font-size: 1rem;
+            opacity: 0.85;
+            margin-top: 6px;
+        }
+
+        /* segmentadores (filtros) estilo Power BI */
+        .filters-bar {
+            background: white;
+            border-radius: 28px;
+            padding: 16px 24px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            align-items: flex-end;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 180px;
+        }
+        .filter-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #2c3e66;
+            letter-spacing: 0.3px;
+        }
+        .filter-group select {
+            padding: 10px 14px;
+            border-radius: 40px;
+            border: 1px solid #ccd7e6;
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            outline: none;
+        }
+        .filter-group select:focus {
+            border-color: #2b4c7c;
+            box-shadow: 0 0 0 2px rgba(43,76,124,0.2);
+        }
+        .reset-btn {
+            background: #eef2fa;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #1e3c72;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-left: auto;
+        }
+        .reset-btn:hover {
+            background: #d9e2f0;
+        }
+
+        /* Tarjetas KPI */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.1s ease;
+            border-left: 6px solid;
+        }
+        .kpi-card .kpi-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #5a6e8a;
+            letter-spacing: 0.5px;
+        }
+        .kpi-card .kpi-value {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-top: 8px;
+            color: #1f2b48;
+        }
+        .kpi-card .kpi-sub {
+            font-size: 0.75rem;
+            color: #7b8ba3;
+            margin-top: 6px;
+        }
+
+        /* Gráfico simple con barras (estadisticas por actividad) */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .chart-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            font-weight: 600;
+            color: #1e3c72;
+            border-left: 4px solid #2b4c7c;
+            padding-left: 12px;
+        }
+        .bar-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+        .bar-label {
+            width: 120px;
+            font-weight: 500;
+        }
+        .bar-bg {
+            flex: 1;
+            height: 28px;
+            background-color: #e9edf2;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            background: #2b7a4b;
+            width: 0%;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Tabla de estudiantes */
+        .table-wrapper {
+            background: white;
+            border-radius: 24px;
+            padding: 0px;
+            overflow-x: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .students-table th {
+            background: #f8fafd;
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 700;
+            color: #1f3a5f;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .students-table td {
+            padding: 12px 12px;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .students-table tr:hover {
+            background: #f9fbfe;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .badge-approved {
+            background: #e0f3e8;
+            color: #1c6e3f;
+        }
+        .badge-failed {
+            background: #ffe6e5;
+            color: #b91c1c;
+        }
+        .footer-note {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #6c7a91;
+        }
+        @media (max-width: 700px) {
+            .filters-bar { flex-direction: column; align-items: stretch; }
+            .reset-btn { margin-left: 0; margin-top: 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="header">
+        <h1>📊 Computación Gráfica - Dashboard Académico</h1>
+        <p>Ingeniería de Sistemas - 10A Abancay | 2026 | Seguimiento de notas, promedios, aprobados/desaprobados y análisis por género</p>
+    </div>
+
+    <!-- Filtros segmentadores estilo Power BI -->
+    <div class="filters-bar">
+        <div class="filter-group">
+            <label>👥 Filtrar por Género</label>
+            <select id="genderFilter">
+                <option value="all">Todos</option>
+                <option value="masculino">Masculino</option>
+                <option value="femenino">Femenino</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>⭐ Rango de Promedio</label>
+            <select id="avgRangeFilter">
+                <option value="all">Todos</option>
+                <option value="0-10">Desaprobados (0 - 10.99)</option>
+                <option value="11-13">Aprobado bajo (11 - 13)</option>
+                <option value="14-20">Aprobado alto (14 - 20)</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>📌 Estado de Aprobación</label>
+            <select id="statusFilter">
+                <option value="all">Todos</option>
+                <option value="aprobado">✅ Aprobados (Promedio ≥ 11)</option>
+                <option value="desaprobado">❌ Desaprobados (Promedio < 11)</option>
+            </select>
+        </div>
+        <button class="reset-btn" id="resetFilters">⟳ Reiniciar filtros</button>
+    </div>
+
+    <!-- KPIs dinámicos -->
+    <div class="kpi-row" id="kpiContainer">
+        <!-- se llena con JS -->
+    </div>
+
+    <!-- Gráficos de medias por actividad y distribución -->
+    <div class="charts-section">
+        <div class="chart-card">
+            <h3>📈 Promedio por Actividad (escala 0-20)</h3>
+            <div id="activitiesBars" class="bar-container"></div>
+        </div>
+        <div class="chart-card">
+            <h3>⚖️ Distribución por Género</h3>
+            <div id="genderChart" class="bar-container"></div>
+        </div>
+    </div>
+
+    <!-- Tabla de estudiantes con notas detalladas -->
+    <div class="table-wrapper">
+        <table class="students-table" id="studentsTable">
+            <thead>
+                <tr><th>Nombres</th><th>Apellidos</th><th>Email</th><th>Promedio Final</th><th>Mínimo</th><th>Máximo</th><th>Estado</th><th>Género</th></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+    <div class="footer-note">* Género inferido según nombre (femenino/masculino). Nota aprobatoria mínima: 11. Datos generados del archivo Excel adjunto.</div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // DATOS EXTRAÍDOS DEL ARCHIVO EXCEL (Calificaciones COMPUTACION GRAFICA...)
+    // Extraídos fila por fila desde el contenido proporcionado.
+    // Columnas: E: Act1 (CREAR GITHUB), F: Act2 (INVESTIGAR), G: Act3 (ACTIVIDAD NRO.4)
+    // H: Act4 (TRABAJO MONOGRAFICO), I: Act5, J: Act6. Además: Promedio, Min, Max (calculados con formulas)
+    // Tomamos los valores crudos de las columnas E a J (filas 6 a 47)
+    // Cargamos los estudiantes manualmente desde la tabla visible en el excel proporcionado.
+    // --------------------------------------------------------------
+    const rawStudents = [
+        {nombre:"SEBASTIAN", apellido:"ALTAMIRANO OCHOA", email:"202213131f@utea.edu.pe", act1:0, act2:14, act3:15, act4:15, act5:15, act6:16},
+        {nombre:"MARCO ANTONIO", apellido:"ALVAREZ CAYO", email:"202102042j@utea.edu.pe", act1:0, act2:14, act3:15, act4:13, act5:14, act6:16},
+        {nombre:"JAFET ANTONY", apellido:"ANAYA ESTRADA", email:"202101813f@utea.edu.pe", act1:16, act2:13, act3:15, act4:14, act5:14, act6:16},
+        {nombre:"JHOJAN RODOLFO", apellido:"ARAGON SUNI", email:"202102002g@utea.edu.pe", act1:16, act2:0, act3:15, act4:14, act5:14, act6:16},
+        {nombre:"KYET ALBERT", apellido:"ARENAS LLAMOCCA", email:"202102017k@utea.edu.pe", act1:0, act2:13, act3:15, act4:15, act5:14, act6:16},
+        {nombre:"CLARCK GERVASSI", apellido:"BRAVO PAUCAR", email:"202102053g@utea.edu.pe", act1:0, act2:0, act3:0, act4:0, act5:0, act6:0},
+        {nombre:"EDWARD PAOLO", apellido:"CABRERA BOCANGEL", email:"202101868b@utea.edu.pe", act1:0, act2:14, act3:15, act4:14, act5:14, act6:16},
+        {nombre:"YENNY ROSMERY", apellido:"CAMACHO RODRIGUEZ", email:"202213081j@utea.edu.pe", act1:0, act2:14, act3:15, act4:15, act5:14, act6:16},
+        {nombre:"JOSE DEMETRIO", apellido:"CHAVEZ VARGAS", email:"202101241i@utea.edu.pe", act1:16, act2:15, act3:15, act4:15, act5:14, act6:16},
+        {nombre:"QUISPE YUPANQUI", apellido:"CHRISTIAN", email:"026130359q@utea.edu.pe", act1:0, act2:0, act3:0, act4:0, act5:0, act6:0},
+        {nombre:"PEDRO ALVARO", apellido:"CHURANO ROMERO", email:"202012669a@utea.edu.pe", act1:16, act2:13, act3:15, act4:0, act5:15, act6:16},
+        {nombre:"JHANS JHONATHAN", apellido:"COLLADO SALAS", email:"202001423k@utea.edu.pe", act1:0, act2:0, act3:0, act4:0, act5:0, act6:0},
+        {nombre:"EULALIA", apellido:"CONDORI NAYHUA", email:"202101961f@utea.edu.pe", act1:16, act2:13, act3:15, act4:16, act5:14, act6:16},
+        {nombre:"JOSEPH ABIUD", apellido:"CRUZ ACEVEDO", email:"202000183a@utea.edu.pe", act1:16, act2:0, act3:15, act4:15, act5:14, act6:16},
+        {nombre:"LUIS EDWIN", apellido:"FUENTES MARIN", email:"202100961j@utea.edu.pe", act1:16, act2:13, act3:15, act4:15, act5:14, act6:15},
+        {nombre:"ALEXANDER JUNIOR", apellido:"GASTAÑAGA LEON", email:"202212463d@utea.edu.pe", act1:15, act2:13, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"FRANK DIEGO", apellido:"GONZALES PANTOJA", email:"202000210d@utea.edu.pe", act1:0, act2:0, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"MICHAEL DAVID", apellido:"GUTIERREZ ROBLES", email:"202102211k@utea.edu.pe", act1:15, act2:14, act3:15, act4:14, act5:15, act6:15},
+        {nombre:"ALVARO", apellido:"HUACAC SOTO", email:"202101984j@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:14, act6:15},
+        {nombre:"FERNANDO", apellido:"HUACHACA PACHECO", email:"202101215k@utea.edu.pe", act1:15, act2:13, act3:15, act4:16, act5:14, act6:15},
+        {nombre:"RICARDO MANUEL", apellido:"HUAMAN ATAULLUCO", email:"202101963d@utea.edu.pe", act1:15, act2:14, act3:15, act4:16, act5:15, act6:15},
+        {nombre:"PAUL ANDRE", apellido:"HUARAC YARANGA", email:"202013259k@utea.edu.pe", act1:15, act2:14, act3:15, act4:0, act5:14, act6:15},
+        {nombre:"JEFFERSON", apellido:"LUNA QUISPE", email:"202101911e@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:14, act6:15},
+        {nombre:"JHON ALEXANDER", apellido:"MAMANI VASQUEZ", email:"202000214k@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:14, act6:15},
+        {nombre:"ALEXANDER", apellido:"MAROCHO HUAMAN", email:"200921400a@utea.edu.pe", act1:0, act2:13, act3:15, act4:15, act5:14, act6:15},
+        {nombre:"RUTH MADELEINE", apellido:"NAVARRO FARFAN", email:"202101170g@utea.edu.pe", act1:15, act2:0, act3:15, act4:16, act5:14, act6:0},
+        {nombre:"VLADIMIR ALEXANDRE", apellido:"ORTIZ CHACCARA", email:"202213870k@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"ELISEO", apellido:"PANCORBO DIAZ", email:"202101960g@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"MAX KERVIN", apellido:"PANUERA HUARHUA", email:"202102187e@utea.edu.pe", act1:15, act2:14, act3:15, act4:16, act5:15, act6:15},
+        {nombre:"RENZO EDUARDO", apellido:"POLO TACURI", email:"202214238c@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"HERBER HUMBERTO", apellido:"POMPILLA YEPEZ", email:"202101974a@utea.edu.pe", act1:15, act2:14, act3:15, act4:0, act5:15, act6:15},
+        {nombre:"ERICK JEANDET", apellido:"QUISPE HERRERA", email:"202102016a@utea.edu.pe", act1:15, act2:14, act3:15, act4:16, act5:15, act6:15},
+        {nombre:"JHON ANDERSON", apellido:"QUISPE MAMANI", email:"202101841b@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"JAVIER JULIAN", apellido:"REYES ARIAS", email:"202101394d@utea.edu.pe", act1:15, act2:0, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"CARLOS ALFREDO", apellido:"SALAZAR ALARCON", email:"201804407f@utea.edu.pe", act1:0, act2:14, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"MARCO ANTONIO", apellido:"SALCEDO CURI", email:"202100360g@utea.edu.pe", act1:15, act2:0, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"BRYAN", apellido:"SALLO VARGAS", email:"201801264c@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"JOSE LUIS", apellido:"SANTOS SEGOVIA", email:"202212601a@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"VIGIL", apellido:"SILVA CAYTUIRO", email:"201615090g@utea.edu.pe", act1:15, act2:14, act3:0, act4:15, act5:15, act6:15},
+        {nombre:"ABDON RONALDIÑIO", apellido:"SUMIRE RODRIGUEZ", email:"201914037a@utea.edu.pe", act1:0, act2:14, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"EMERSON", apellido:"TOMAYLLA HANCCO", email:"202101128i@utea.edu.pe", act1:15, act2:14, act3:15, act4:15, act5:15, act6:15},
+        {nombre:"ALDAIR JUNIOR", apellido:"TTITO LLAMACCHIMA", email:"202212633d@utea.edu.pe", act1:0, act2:14, act3:15, act4:15, act5:15, act6:15}
+    ];
+
+    // calcular promedio (act1..act6) y min max
+    function computeStats(student) {
+        const acts = [student.act1, student.act2, student.act3, student.act4, student.act5, student.act6];
+        const filtered = acts.filter(v => typeof v === 'number');
+        const avg = filtered.length ? filtered.reduce((a,b)=>a+b,0)/filtered.length : 0;
+        const min = filtered.length ? Math.min(...filtered) : 0;
+        const max = filtered.length ? Math.max(...filtered) : 0;
+        return { avg, min, max };
+    }
+
+    // Inferir género basado en nombre (simple, para demostración)
+    function inferGender(firstName) {
+        const femIndicators = ['YENNY', 'RUTH', 'EULALIA', 'RUTH MADELEINE'];
+        const masculino = true;
+        if (femIndicators.some(ind => firstName.toUpperCase().includes(ind))) return 'femenino';
+        // También por terminación "A" para nombres femeninos comunes, pero evitando falsos
+        if (firstName.toUpperCase() === 'EULALIA') return 'femenino';
+        if (firstName.toUpperCase() === 'YENNY ROSMERY') return 'femenino';
+        if (firstName.toUpperCase().includes('RUTH')) return 'femenino';
+        // resto asumimos masculino
+        return 'masculino';
+    }
+
+    // Enriquecer estudiantes
+    let students = rawStudents.map(s => {
+        const { avg, min, max } = computeStats(s);
+        const gender = inferGender(s.nombre);
+        const estado = avg >= 11 ? 'aprobado' : 'desaprobado';
+        return { ...s, promedio: avg, minNota: min, maxNota: max, genero: gender, estado };
+    });
+
+    // Variables globales de filtro
+    let currentGender = 'all';
+    let currentAvgRange = 'all';
+    let currentStatus = 'all';
+
+    function filterStudents() {
+        return students.filter(s => {
+            if (currentGender !== 'all' && s.genero !== currentGender) return false;
+            if (currentStatus !== 'all' && s.estado !== currentStatus) return false;
+            if (currentAvgRange !== 'all') {
+                const prom = s.promedio;
+                if (currentAvgRange === '0-10' && !(prom <= 10.99)) return false;
+                if (currentAvgRange === '11-13' && !(prom >= 11 && prom <= 13)) return false;
+                if (currentAvgRange === '14-20' && !(prom >= 14 && prom <= 20)) return false;
+            }
+            return true;
+        });
+    }
+
+    function calcularKPIs(filteredList) {
+        const total = filteredList.length;
+        const promedios = filteredList.map(s => s.promedio);
+        const avgGeneral = total ? (promedios.reduce((a,b)=>a+b,0)/total).toFixed(2) : 0;
+        const minGeneral = total ? Math.min(...promedios).toFixed(2) : 0;
+        const maxGeneral = total ? Math.max(...promedios).toFixed(2) : 0;
+        const desaprobados = filteredList.filter(s => s.estado === 'desaprobado').length;
+        const aprobados = filteredList.filter(s => s.estado === 'aprobado').length;
+        return { total, avgGeneral, minGeneral, maxGeneral, desaprobados, aprobados };
+    }
+
+    function renderKPIs(filteredList) {
+        const kpis = calcularKPIs(filteredList);
+        document.getElementById('kpiContainer').innerHTML = `
+            <div class="kpi-card" style="border-left-color:#2b4c7c"><div class="kpi-title">👨‍🎓 Total Estudiantes</div><div class="kpi-value">${kpis.total}</div><div class="kpi-sub">Filtrados</div></div>
+            <div class="kpi-card" style="border-left-color:#2b7a4b"><div class="kpi-title">📊 Promedio General</div><div class="kpi-value">${kpis.avgGeneral}</div><div class="kpi-sub">Sobre 20</div></div>
+            <div class="kpi-card" style="border-left-color:#e68a2e"><div class="kpi-title">⬇️ Mínimo</div><div class="kpi-value">${kpis.minGeneral}</div><div class="kpi-sub">Nota más baja</div></div>
+            <div class="kpi-card" style="border-left-color:#1f8a4c"><div class="kpi-title">⬆️ Máximo</div><div class="kpi-value">${kpis.maxGeneral}</div><div class="kpi-sub">Nota más alta</div></div>
+            <div class="kpi-card" style="border-left-color:#c2412c"><div class="kpi-title">❌ Desaprobados</div><div class="kpi-value">${kpis.desaprobados}</div><div class="kpi-sub">(prom < 11)</div></div>
+            <div class="kpi-card" style="border-left-color:#2b7a4b"><div class="kpi-title">✅ Aprobados</div><div class="kpi-value">${kpis.aprobados}</div><div class="kpi-sub">% ${((kpis.aprobados/kpis.total)*100||0).toFixed(1)}</div></div>
+        `;
+    }
+
+    function renderActividadesPromedio(filteredList) {
+        const acts = ['Actividad 1: GitHub', 'Actividad 2: Investigar', 'Actividad 3: Nro.4', 'Monografía 3D', 'Actividad 5', 'Actividad 6'];
+        const sums = [0,0,0,0,0,0];
+        let count = filteredList.length;
+        if(count===0) { document.getElementById('activitiesBars').innerHTML = '<div>Sin datos</div>'; return; }
+        filteredList.forEach(s => {
+            sums[0]+=s.act1; sums[1]+=s.act2; sums[2]+=s.act3; sums[3]+=s.act4; sums[4]+=s.act5; sums[5]+=s.act6;
+        });
+        const proms = sums.map(sum => (sum/count).toFixed(1));
+        const html = acts.map((name, idx) => {
+            const percent = (proms[idx]/20)*100;
+            return `<div class="bar-item"><div class="bar-label">${name}</div><div class="bar-bg"><div class="bar-fill" style="width:${percent}%; background:#3466aa;">${proms[idx]}</div></div></div>`;
+        }).join('');
+        document.getElementById('activitiesBars').innerHTML = html;
+    }
+
+    function renderGenderDistro(filteredList) {
+        let fem = filteredList.filter(s=>s.genero==='femenino').length;
+        let masc = filteredList.filter(s=>s.genero==='masculino').length;
+        const total = fem+masc;
+        let femPercent = total? (fem/total)*100:0;
+        let mascPercent = total? (masc/total)*100:0;
+        document.getElementById('genderChart').innerHTML = `
+            <div class="bar-item"><div class="bar-label">👩 Femenino</div><div class="bar-bg"><div class="bar-fill" style="width:${femPercent}%; background:#bc6c25;">${fem} (${femPercent.toFixed(1)}%)</div></div></div>
+            <div class="bar-item"><div class="bar-label">👨 Masculino</div><div class="bar-bg"><div class="bar-fill" style="width:${mascPercent}%; background:#2c6e9e;">${masc} (${mascPercent.toFixed(1)}%)</div></div></div>
+        `;
+    }
+
+    function renderTable(filteredList) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = filteredList.map(s => `
+            <tr>
+                <td>${s.nombre}</td><td>${s.apellido}</td><td>${s.email}</td>
+                <td><strong>${s.promedio.toFixed(2)}</strong></td><td>${s.minNota}</td><td>${s.maxNota}</td>
+                <td><span class="badge ${s.estado==='aprobado'?'badge-approved':'badge-failed'}">${s.estado==='aprobado'?'Aprobado':'Desaprobado'}</span></td>
+                <td>${s.genero === 'femenino' ? 'Femenino' : 'Masculino'}</td>
+            </tr>
+        `).join('');
+        if(filteredList.length === 0) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center">No hay estudiantes con esos filtros</td></tr>';
+    }
+
+    function updateDashboard() {
+        const filtered = filterStudents();
+        renderKPIs(filtered);
+        renderActividadesPromedio(filtered);
+        renderGenderDistro(filtered);
+        renderTable(filtered);
+    }
+
+    function bindFilters() {
+        const genderSel = document.getElementById('genderFilter');
+        const rangeSel = document.getElementById('avgRangeFilter');
+        const statusSel = document.getElementById('statusFilter');
+        const resetBtn = document.getElementById('resetFilters');
+        genderSel.addEventListener('change', (e) => { currentGender = e.target.value; updateDashboard(); });
+        rangeSel.addEventListener('change', (e) => { currentAvgRange = e.target.value; updateDashboard(); });
+        statusSel.addEventListener('change', (e) => { currentStatus = e.target.value; updateDashboard(); });
+        resetBtn.addEventListener('click', () => {
+            genderSel.value = 'all'; rangeSel.value = 'all'; statusSel.value = 'all';
+            currentGender = 'all'; currentAvgRange = 'all'; currentStatus = 'all';
+            updateDashboard();
+        });
+    }
+
+    // inicializar
+    bindFilters();
+    updateDashboard();
+</script>
+</body>
+</html>
